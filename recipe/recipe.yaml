@@ -1,0 +1,68 @@
+schema_version: 1
+
+context:
+  version: "3.10.3"
+
+package:
+  name: functions-framework
+  version: ${{ version }}
+
+source:
+  url: https://github.com/GoogleCloudPlatform/functions-framework-python/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: af0f59f165cd9d676c61d9269875808fcd93a76fce8103cfe9447de48ecb687e
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv
+  python:
+    entry_points:
+      - ff = functions_framework._cli:_cli
+      - functions-framework = functions_framework._cli:_cli
+      - functions_framework = functions_framework._cli:_cli
+      - functions-framework-python = functions_framework._cli:_cli
+      - functions_framework_python = functions_framework._cli:_cli
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - setuptools >=61.0.0
+    - pip
+  run:
+    - __${{ noarch_platform }}
+    - python >=${{ python_min }}
+    - flask >=2.0,<4.0
+    - click >=7.0,<9.0
+    - watchdog >=1.0.0
+    - cloudevents >=1.11.0,<=1.12.0
+    - werkzeug >=0.14,<4.0.0
+    - starlette >=1.0.1,<2.0.0
+    - uvicorn >=0.18.0,<1.0.0
+    - uvicorn-worker >=0.2.0,<1.0.0
+    - ${{ gunicorn >=22.0.0 if noarch_platform == "unix " }}
+
+tests:
+  - python:
+      imports:
+        - functions_framework
+        - google
+      pip_check: true
+      python_version:
+        - ${{ python_min }}
+        - '*'
+  - script:
+      - ff --help
+      - functions-framework --help
+      - functions_framework --help
+      - functions-framework-python --help
+      - functions_framework_python --help
+
+about:
+  homepage: https://github.com/googlecloudplatform/functions-framework-python
+  summary: An open source FaaS (Function as a service) framework for writing portable Python functions -- brought to you by the Google Cloud Functions team.
+  license: Apache-2.0
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - sarthakpati
